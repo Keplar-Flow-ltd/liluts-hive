@@ -76,7 +76,8 @@ Discord iframe (production)          Browser (this prototype)
 │  ├── lib/rooms/     timers, subscribers, idempotency │
 │  │                  (Room Manager)                   │
 │  └── lib/engine/    FSM + rulebook + ledger          │
-│                     (Authoritative Rules Engine)     │n└─────────────────────────────────────────────────────┘
+│                     (Authoritative Rules Engine)     │
+└─────────────────────────────────────────────────────┘
 ```
 
 Production port notes (the seams are deliberate):
