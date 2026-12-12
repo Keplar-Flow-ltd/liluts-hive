@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Solid background version for avatar / favicon -->
+  <rect width="64" height="64" rx="14" fill="#021029"/>
+  <path d="M32 6 L54 19 L54 45 L32 58 L10 45 L10 19 Z" stroke="#194AFF" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+  <path d="M32 18 L44 25 L44 39 L32 46 L20 39 L20 25 Z" fill="#194AFF"/>
+  <circle cx="32" cy="32" r="3.5" fill="#F59E0B"/>
+</svg>

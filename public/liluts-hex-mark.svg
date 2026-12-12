@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Outer hexagon -->
+  <path d="M32 4 L56 18 L56 46 L32 60 L8 46 L8 18 Z" stroke="#194AFF" stroke-width="2.5" stroke-linejoin="round" fill="rgba(25, 74, 255,0.08)"/>
+  <!-- Inner filled hexagon (little inside useful) -->
+  <path d="M32 20 L46 28 L46 44 L32 52 L18 44 L18 28 Z" fill="#194AFF"/>
+  <!-- Tiny amber dot — the "little useful thing" -->
+  <circle cx="32" cy="36" r="3" fill="#F59E0B"/>
+</svg>

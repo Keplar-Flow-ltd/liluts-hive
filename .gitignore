@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+*.log
+.env
+.env.local
+.DS_Store
+coverage/
+.zcode-site/
+cache/
+*.tsbuildinfo
+.zcode-site.json

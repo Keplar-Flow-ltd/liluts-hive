@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" preserveAspectRatio="xMidYMid slice">
+  <!-- Honeycomb tessellation pattern - for subtle backgrounds -->
+  <defs>
+    <pattern id="honeycomb" x="0" y="0" width="48" height="56" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
+      <path d="M24 2 L46 14 L46 42 L24 54 L2 42 L2 14 Z" stroke="#194AFF" stroke-width="0.8" fill="none" opacity="0.18"/>
+      <path d="M48 30 L70 42 L70 70 L48 82 L26 70 L26 42 Z" stroke="#194AFF" stroke-width="0.8" fill="none" opacity="0.18"/>
+    </pattern>
+  </defs>
+  <rect width="200" height="200" fill="url(#honeycomb)"/>
+</svg>

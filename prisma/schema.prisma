@@ -1,0 +1,157 @@
+// Monopoly Voice — production data model (spec §6, Figure 3).
+// The sandbox prototype runs in-memory; this schema is the durable
+// PostgreSQL source of truth for the Fastify + Prisma production port.
+// Migrations are reviewed like code (spec §4.5).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Guild {
+  id          String   @id // Discord guild id
+  settings    Json     @default("{}")
+  installedAt DateTime @default(now())
+  sessions   GameSession[]
+}
+
+model User {
+  id            String   @id @default(cuid())
+  discordId     String   @unique
+  username      String?  // untrusted display data (spec §4.7)
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  players       Player[]
+}
+
+model GameSession {
+  id              String    @id @default(cuid())
+  // SDK instanceId — identical for every participant of one Activity instance
+  instanceId      String    @unique
+  guildId         String?
+  guild           Guild?    @relation(fields: [guildId], references: [id])
+  status          SessionStatus @default(lobby)
+  houseRules      Json      @default("{\"freeParkingPot\":false,\"doubleGo\":false,\"noAuctions\":false}")
+  winnerPlayerId  Int?
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime  @default(now())
+  players         Player[]
+  properties      PlayerProperty[]
+  transactions    Transaction[]
+  tradeOffers     TradeOffer[]
+
+  @@index([guildId, createdAt])
+}
+
+enum SessionStatus {
+  lobby
+  active
+  finished
+  archived
+}
+
+model Player {
+  id          String    @id @default(cuid())
+  sessionId   String
+  session     GameSession @relation(fields: [sessionId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  seat        Int
+  cash        Int       @default(1500)
+  position    Int       @default(0)
+  jailState   Json      @default("{\"inJail\":false,\"attemptsLeft\":0}")
+  goojfCards  Int       @default(0)
+  connected   Boolean   @default(true)
+  bankrupt    Boolean   @default(false)
+  isAutopilot Boolean   @default(false)
+  properties  PlayerProperty[]
+  transactions Transaction[]
+  offersFrom  TradeOffer[] @relation("offersFrom")
+  offersTo    TradeOffer[] @relation("offersTo")
+
+  @@unique([sessionId, seat])
+  @@index([sessionId])
+}
+
+model PlayerProperty {
+  id          String  @id @default(cuid())
+  sessionId   String
+  session     GameSession @relation(fields: [sessionId], references: [id])
+  spaceId     Int
+  ownerId     String
+  owner       Player  @relation(fields: [ownerId], references: [id])
+  houses      Int     @default(0) // 0-4 houses, 5 = hotel
+  isMortgaged Boolean @default(false)
+
+  @@unique([sessionId, spaceId])
+  @@index([ownerId])
+}
+
+model Transaction {
+  id           String    @id @default(cuid())
+  sessionId    String
+  session      GameSession @relation(fields: [sessionId], references: [id])
+  playerId     String?
+  player       Player?   @relation(fields: [playerId], references: [id])
+  // where the money went: 'bank' | 'pot' | receiving player id
+  counterparty String?
+  kind         String // buy | rent | tax | card | build | sell-house | mortgage | redeem | auction-win | trade | jail-fine | bankrupt | pass-go | pot-collect
+  spaceId      Int?
+  amount       Int?
+  note         String?
+  createdAt    DateTime  @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([playerId])
+}
+
+model TradeOffer {
+  id           String       @id @default(cuid())
+  sessionId    String
+  session      GameSession  @relation(fields: [sessionId], references: [id])
+  fromPlayerId String
+  fromPlayer   Player       @relation("offersFrom", fields: [fromPlayerId], references: [id])
+  toPlayerId   String
+  toPlayer     Player       @relation("offersTo", fields: [toPlayerId], references: [id])
+  status       TradeStatus  @default(pending)
+  expiresAt    DateTime
+  createdAt    DateTime     @default(now())
+  items        TradeItem[]
+
+  @@index([sessionId, status])
+}
+
+enum TradeStatus {
+  pending
+  accepted
+  declined
+  expired
+}
+
+model TradeItem {
+  id          String    @id @default(cuid())
+  offerId     String
+  offer       TradeOffer @relation(fields: [offerId], references: [id])
+  // which side of the offer this item belongs to
+  side        String // give | ask
+  kind        String // deed | cash | goojf
+  spaceId     Int?
+  amount      Int?
+}
+
+model Space {
+  id        String @id @default(cuid())
+  spaceId   Int    @unique
+  type      String
+  name      String
+  group     String?
+  price     Int?
+  rents     Json?  // [base, 1h, 2h, 3h, 4h, hotel]
+  houseCost Int?
+  amount    Int?   // tax spaces
+}
