@@ -118,7 +118,7 @@ function Tile({ s, state, onOpen }: { s: SpaceData; state: PublicState; onOpen: 
     >
       {/* color bar */}
       {street && (
-        <div className={`absolute ${barPlacement} ${barRow} flex items-center justify-center gap-[2px] border-line/60`
+        <div className={`absolute ${barPlacement} ${barRow} flex items-center justify-center gap-[2px] border-line/60`}
           style={{ background: GROUP_COLORS[street.group] }}>
           {houses > 0 && houses < 5 && Array.from({ length: houses }).map((_, i) => (
             <span key={i} className="w-[7px] h-[7px] md:w-2 md:h-2 bg-emerald border border-[#02291a] rounded-[1px]" />
